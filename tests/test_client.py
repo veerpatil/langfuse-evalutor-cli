@@ -428,8 +428,11 @@ def test_transport_errors_are_wrapped(connection, config):
         client.get_evaluator("eval-123", config)
 
     assert isinstance(excinfo.value.cause, OSError)
-    assert "connection refused" in str(excinfo.value)
     assert "Could not reach the Langfuse API" in str(excinfo.value)
+    # The raw cause text is deliberately not echoed: an OSError message can
+    # embed the host, so only the failure class is surfaced.
+    assert "connection refused" not in str(excinfo.value)
+    assert "OSError" in str(excinfo.value)
     assert config["credentials"] not in str(excinfo.value)
 
 
